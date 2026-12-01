@@ -1,5 +1,6 @@
 package com.cituccs.bhaus.service;
 
+import java.time.LocalTime;
 import com.cituccs.bhaus.dto.Dtos.*;
 import com.cituccs.bhaus.entity.VisitorRequest;
 import com.cituccs.bhaus.exception.ApiException;
@@ -15,7 +16,8 @@ import java.util.Map;
 @Service
 public class VisitorService {
     private static final Map<String, List<String>> NEXT = Map.of("Pending", List.of("Approved", "Rejected"));
-
+    
+    private static final LocalTime CURFEW = LocalTime.of(22, 0); // 10:00 PM
     private final VisitorRequestRepository repo;
     private final UserRepository users;
 
@@ -38,6 +40,8 @@ public class VisitorService {
         if (f.timeIn() == null || f.timeOut() == null) throw ApiException.bad("time in and time out are required");
         if (f.visitDate().isBefore(LocalDate.now())) throw ApiException.bad("Visit date cannot be in the past");
         if (!f.timeOut().isAfter(f.timeIn())) throw ApiException.bad("Time out must be after time in");
+        if (f.timeIn().isAfter(CURFEW) || f.timeOut().isAfter(CURFEW))
+    throw ApiException.bad("Visitors are not allowed after the 10:00 PM curfew");
 
         VisitorRequest r = new VisitorRequest();
         r.tenant = users.findById(userId).orElseThrow();

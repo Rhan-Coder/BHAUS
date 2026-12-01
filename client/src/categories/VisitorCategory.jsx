@@ -21,9 +21,10 @@ function VisitorForm({ onAdd }) {
         <input type="date" min={today()} value={f.visit_date} onChange={set("visit_date")} />
       </label>
       <div className="two">
-        <label>Time in<input type="time" value={f.time_in} onChange={set("time_in")} /></label>
-        <label>Time out<input type="time" value={f.time_out} onChange={set("time_out")} /></label>
+        <label>Time in<input type="time" max="22:00" value={f.time_in} onChange={set("time_in")} /></label>
+        <label>Time out<input type="time" max="22:00" value={f.time_out} onChange={set("time_out")} /></label>
       </div>
+      <small className="muted">Curfew: visitors must leave by 10:00 PM.</small>
       <label>Number of guests
         <input type="number" min="1" max="10" value={f.num_guests} onChange={set("num_guests")} />
       </label>

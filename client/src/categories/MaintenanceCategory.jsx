@@ -15,13 +15,17 @@ function MaintenanceForm({ onAdd }) {
     <div className="form">
       <input placeholder="Title (e.g. Leaking faucet)" value={f.title} onChange={set("title")} />
       <div className="two">
-        <select value={f.category} onChange={set("category")}>
-          <option>Plumbing</option><option>Electrical</option><option>Furniture</option><option>Other</option>
-        </select>
-        <select value={f.priority} onChange={set("priority")}>
-          <option>Low</option><option>Medium</option><option>High</option>
-        </select>
-      </div>
+  <label>Category
+    <select value={f.category} onChange={set("category")}>
+      <option>Plumbing</option><option>Electrical</option><option>Furniture</option><option>Other</option>
+    </select>
+  </label>
+  <label>Urgency
+    <select value={f.priority} onChange={set("priority")}>
+      <option>Low</option><option>Medium</option><option>High</option>
+    </select>
+  </label>
+</div>
       <textarea rows="2" placeholder="Describe the problem..." value={f.description} onChange={set("description")} />
       {msg && <p className="err">{msg}</p>}
       <button className="btn btn-add" onClick={submit}>+ Submit request</button>

@@ -19,7 +19,7 @@ export default function RequestRow({ type, item, isAdmin, act }) {
   let title, lines;
   if (type === "maintenance") {
     title = item.title;
-    lines = [`${item.category} · ${item.priority} priority`, item.description, who, `Sent ${item.created_at.slice(0, 16)}`];
+    lines = [`${item.category} · ${item.priority} urgency`, item.description, who, `Sent ${item.created_at.slice(0, 16)}`];
   } else if (type === "visitor") {
     title = `${item.visitor_name} (${item.num_guests} guest${item.num_guests > 1 ? "s" : ""})`;
     lines = [`📅 ${item.visit_date} · ${t12(item.time_in)} – ${t12(item.time_out)}`, `Purpose: ${item.purpose}`, who];
