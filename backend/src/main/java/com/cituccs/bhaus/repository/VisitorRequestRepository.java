@@ -7,4 +7,5 @@ import java.util.List;
 public interface VisitorRequestRepository extends JpaRepository<VisitorRequest, Long> {
     List<VisitorRequest> findAllByOrderByCreatedAtDesc();
     List<VisitorRequest> findByTenantIdOrderByCreatedAtDesc(Long tenantId);
+    void deleteByTenantId(Long tenantId);
 }

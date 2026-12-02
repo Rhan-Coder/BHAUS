@@ -7,4 +7,6 @@ import java.util.List;
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
     List<Payment> findAllByOrderByDueDateDesc();
     List<Payment> findByTenantIdOrderByDueDateDesc(Long tenantId);
+    void deleteByTenantId(Long tenantId);
+    boolean existsByTenantIdAndStatus(Long tenantId, String status);
 }

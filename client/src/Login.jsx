@@ -1,11 +1,17 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { api } from "./api";
 
 export default function Login({ onLogin }) {
   const [mode, setMode] = useState("login");
   const [f, setF] = useState({ username: "", password: "", full_name: "", room_no: "", contact: "" });
+  const [rooms, setRooms] = useState([]);
   const [error, setError] = useState("");
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+
+  // rooms that still have a free slot
+  useEffect(() => {
+    if (mode === "register") api("/auth/rooms").then(setRooms).catch((e) => setError(e.message));
+  }, [mode]);
 
   const submit = async () => {
     try {
@@ -24,7 +30,21 @@ export default function Login({ onLogin }) {
         {mode === "register" && (
           <>
             <input placeholder="Full name *" value={f.full_name} onChange={set("full_name")} />
-            <input placeholder="Room number * (e.g. 204)" value={f.room_no} onChange={set("room_no")} />
+            <select value={f.room_no} onChange={set("room_no")}>
+              <option value="">Select a room *</option>
+              {rooms.map((r) => {
+                const full = r.occupied >= r.capacity;
+                return (
+                  <option key={r.id} value={r.room_no} disabled={full}>
+                    Room {r.room_no} - {full ? "Full" : `${r.capacity - r.occupied} of ${r.capacity} slots free`}
+                  </option>
+                );
+              })}
+            </select>
+            {rooms.length === 0 && <p className="muted">No rooms yet. The admin needs to add a room first.</p>}
+            {rooms.length > 0 && rooms.every((r) => r.occupied >= r.capacity) && (
+              <p className="err">All rooms are full.</p>
+            )}
             <input placeholder="Contact number" value={f.contact} onChange={set("contact")} />
           </>
         )}

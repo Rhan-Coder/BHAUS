@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.List;
 
 public final class Dtos {
     private Dtos() {}
@@ -56,4 +57,20 @@ public final class Dtos {
                     p.createdAt, p.tenant.fullName, roomOf(p.tenant));
         }
     }
+
+    // ----- rooms -----
+    public record RoomForm(String roomNo, Integer capacity, BigDecimal monthlyRate) {}
+    public record MoveForm(Long tenantId, Long roomId) {}
+
+    public record OccupantDto(Long id, String username, String fullName, String contact) {
+        public static OccupantDto from(User u) {
+            return new OccupantDto(u.id, u.username, u.fullName, u.contact);
+        }
+    }
+
+    public record RoomDto(Long id, String roomNo, int capacity, BigDecimal monthlyRate,
+                          int occupied, List<OccupantDto> tenants) {}
+
+    // public list for the register form (no tenant names)
+    public record RoomOptionDto(Long id, String roomNo, int capacity, int occupied) {}
 }
