@@ -34,6 +34,7 @@ public class AuthService {
             throw new ApiException(HttpStatus.CONFLICT, "Username is already taken");
         Room room = rooms.findByRoomNo(r.roomNo().trim())
                 .orElseThrow(() -> ApiException.bad("Room " + r.roomNo() + " does not exist"));
+        if (!room.available) throw ApiException.bad("Room " + room.roomNo + " is currently unavailable");
         if (users.countByRoomIdAndRole(room.id, Role.TENANT) >= room.capacity)
             throw ApiException.bad("Room " + room.roomNo + " is full");
 
