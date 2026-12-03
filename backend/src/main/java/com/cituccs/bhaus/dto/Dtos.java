@@ -59,7 +59,7 @@ public final class Dtos {
     }
 
     // ----- rooms -----
-    public record RoomForm(String roomNo, Integer capacity, BigDecimal monthlyRate) {}
+    public record RoomForm(String roomNo, Integer capacity, BigDecimal monthlyRate, Boolean available) {}
     public record MoveForm(Long tenantId, Long roomId) {}
 
     public record OccupantDto(Long id, String username, String fullName, String contact) {
@@ -69,8 +69,8 @@ public final class Dtos {
     }
 
     public record RoomDto(Long id, String roomNo, int capacity, BigDecimal monthlyRate,
-                          int occupied, List<OccupantDto> tenants) {}
+                          boolean available, int occupied, List<OccupantDto> tenants) {}
 
     // public list for the register form (no tenant names)
-    public record RoomOptionDto(Long id, String roomNo, int capacity, int occupied) {}
+    public record RoomOptionDto(Long id, String roomNo, int capacity, int occupied, boolean available) {}
 }

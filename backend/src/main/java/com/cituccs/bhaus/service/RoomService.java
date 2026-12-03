@@ -37,14 +37,14 @@ public class RoomService {
             List<OccupantDto> in = tenants.stream()
                     .filter(t -> t.room != null && t.room.id.equals(r.id))
                     .map(OccupantDto::from).toList();
-            return new RoomDto(r.id, r.roomNo, r.capacity, r.monthlyRate, in.size(), in);
+            return new RoomDto(r.id, r.roomNo, r.capacity, r.monthlyRate, r.available, in.size(), in);
         }).toList();
     }
 
     // all rooms for the register form (full ones are shown as Full)
     public List<RoomOptionDto> options() {
         return list().stream()
-                .map(r -> new RoomOptionDto(r.id(), r.roomNo(), r.capacity(), r.occupied()))
+                .map(r -> new RoomOptionDto(r.id(), r.roomNo(), r.capacity(), r.occupied(), r.available()))
                 .toList();
     }
 
@@ -54,7 +54,9 @@ public class RoomService {
         String no = f.roomNo().trim();
         if (rooms.findByRoomNo(no).isPresent())
             throw new ApiException(HttpStatus.CONFLICT, "Room " + no + " already exists");
-        rooms.save(new Room(no, cap, f.monthlyRate()));
+        Room room = new Room(no, cap, f.monthlyRate());
+        room.available = f.available() == null || f.available();
+        rooms.save(room);
     }
 
     public void update(Long id, RoomForm f) {
@@ -66,6 +68,7 @@ public class RoomService {
                 throw ApiException.bad("Room " + r.roomNo + " has " + occupied + " tenant(s). Move some out before lowering the capacity");
             r.capacity = cap;
         }
+        if (f.available() != null) r.available = f.available();
         if (f.monthlyRate() != null) r.monthlyRate = f.monthlyRate();
         rooms.save(r);
     }
@@ -84,6 +87,7 @@ public class RoomService {
         User t = users.findById(f.tenantId()).filter(u -> u.role == Role.TENANT)
                 .orElseThrow(() -> ApiException.bad("Tenant not found"));
         Room to = find(f.roomId());
+        if (!to.available) throw ApiException.bad("Room " + to.roomNo + " is unavailable");
         if (users.countByRoomIdAndRole(to.id, Role.TENANT) >= to.capacity)
             throw ApiException.bad("Room " + to.roomNo + " is full");
         t.room = to;
