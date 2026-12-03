@@ -33,14 +33,14 @@ function BillForm({ onAdd }) {
 
 export default function PaymentCategory({ isAdmin }) {
   const { items, error, add, act } = useRequests("payments");
-  const open = items.filter((i) => i.status === "Unpaid");
+  const open = items.filter((i) => i.status !== "Paid");
   const hist = items.filter((i) => i.status === "Paid");
   return (
     <div className="category">
       <h2>💳 Payment</h2>
       {error && <p className="err">{error}</p>}
       <div className="card-row">
-        <TeamCard title={isAdmin ? "Payments to Collect" : "My Payments Due"} count={open.length}>
+        <TeamCard title={isAdmin ? "Payments to Review" : "My Payment Status"} count={open.length}>
           {isAdmin && <BillForm onAdd={add} />}
           <RowList type="payments" items={open} isAdmin={isAdmin} act={act} />
         </TeamCard>

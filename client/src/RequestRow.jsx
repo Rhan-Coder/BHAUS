@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { apiBlob } from "./api";
 
 const t12 = (t) => {
   const [h, m] = t.split(":");
@@ -9,9 +10,39 @@ const peso = (n) => "₱" + Number(n).toLocaleString("en-PH", { minimumFractionD
 export default function RequestRow({ type, item, isAdmin, act }) {
   const [remarks, setRemarks] = useState("");
   const [method, setMethod] = useState("Cash");
+  const [receipt, setReceipt] = useState(null);
+  const [receiptUrl, setReceiptUrl] = useState("");
+  const [showReceipt, setShowReceipt] = useState(false);
   const [err, setErr] = useState("");
-  const run = async (path, body) => {
-    try { setErr(""); await act(path, body); } catch (e) { setErr(e.message); }
+  const run = async (path, body, requestMethod) => {
+    try {
+      setErr("");
+      await act(path, body, requestMethod);
+      if (requestMethod === "POST" && path.endsWith("/submit")) setReceipt(null);
+    } catch (e) {
+      setErr(e.message);
+    }
+  };
+  useEffect(() => () => {
+    if (receiptUrl) URL.revokeObjectURL(receiptUrl);
+  }, [receiptUrl]);
+  const toggleReceipt = async () => {
+    if (showReceipt) {
+      setShowReceipt(false);
+      return;
+    }
+    if (receiptUrl) {
+      setShowReceipt(true);
+      return;
+    }
+    try {
+      setErr("");
+      const blob = await apiBlob(`/payments/${item.id}/receipt`);
+      setReceiptUrl(URL.createObjectURL(blob));
+      setShowReceipt(true);
+    } catch (e) {
+      setErr(e.message);
+    }
   };
   const status = (s) => run(`${item.id}/status`, { status: s, remarks });
   const who = isAdmin && `${item.tenant_name} · Room ${item.room_no}`;
@@ -26,22 +57,72 @@ export default function RequestRow({ type, item, isAdmin, act }) {
   } else {
     title = item.description;
     lines = [`${peso(item.amount)} · Due ${item.due_date}`, who,
+      item.status === "Pending Verification" && (isAdmin
+        ? `Submitted via ${item.method}. Verify receipt before changing the status.`
+        : `Submitted via ${item.method}. Awaiting owner verification.`),
       item.status === "Paid" && `Paid ${item.paid_at.slice(0, 10)} via ${item.method}`];
   }
   if (item.admin_remarks) lines.push(`Admin: ${item.admin_remarks}`);
 
   let actions = null;
   if (type === "payments") {
-    if (item.status === "Unpaid")
+    if (isAdmin && item.status === "Pending Verification") {
       actions = (
+        <>
+          <button className="btn ok" onClick={() => run(`${item.id}/pay`, { method: item.method })}>
+            Mark as Paid
+          </button>
+          <button className="btn no" onClick={() => run(`${item.id}/reject`, {})}>
+            Not Yet Paid
+          </button>
+        </>
+      );
+    } else if (item.status === "Unpaid")
+      actions = isAdmin ? (
         <>
           <select value={method} onChange={(e) => setMethod(e.target.value)}>
             <option>Cash</option><option>GCash</option>
           </select>
           <button className="btn ok" onClick={() => run(`${item.id}/pay`, { method })}>
-            {isAdmin ? "Mark paid" : "Pay now"}
+            Mark paid
           </button>
         </>
+      ) : (
+        <div className="payment-submit">
+          <select
+            aria-label="Payment method"
+            value={method}
+            onChange={(e) => {
+              setMethod(e.target.value);
+              setReceipt(null);
+            }}
+          >
+            <option>Cash</option><option>GCash</option>
+          </select>
+          <label className="receipt-upload">
+            {method === "GCash"
+              ? "GCash receipt screenshot (PNG/JPEG, max 5 MB)"
+              : "Photo of owners' written receipt (PNG/JPEG, max 5 MB)"}
+            <input
+              key={`${item.status}-${method}`}
+              type="file"
+              accept="image/png,image/jpeg"
+              onChange={(e) => setReceipt(e.target.files?.[0] || null)}
+            />
+          </label>
+          <button
+            className="btn pri"
+            disabled={!receipt}
+            onClick={() => {
+              const form = new FormData();
+              form.append("method", method);
+              form.append("receipt", receipt);
+              run(`${item.id}/submit`, form, "POST");
+            }}
+          >
+            Submit for verification
+          </button>
+        </div>
       );
   } else if (isAdmin && item.status === "Pending") {
     actions = (
@@ -63,9 +144,17 @@ export default function RequestRow({ type, item, isAdmin, act }) {
         <strong>{title}</strong>
         {lines.filter(Boolean).map((l, i) => <small key={i}>{l}</small>)}
         {err && <small className="err">{err}</small>}
+        {showReceipt && receiptUrl && (
+          <img className="receipt-preview" src={receiptUrl} alt="Uploaded payment receipt" />
+        )}
       </div>
       <div className="side">
-        <span className={"badge " + item.status.toLowerCase()}>{item.status}</span>
+        <span className={"badge " + item.status.toLowerCase().replace(/\s+/g, "-")}>{item.status}</span>
+        {type === "payments" && item.has_receipt && (
+          <button className="btn btn-quiet" onClick={toggleReceipt}>
+            {showReceipt ? "Hide receipt" : "View receipt"}
+          </button>
+        )}
         <div className="actions">{actions}</div>
       </div>
     </li>

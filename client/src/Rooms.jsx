@@ -13,7 +13,7 @@ function RoomCard({ room, rooms, run }) {
   const move = (tenantId, roomId) =>
     roomId && run(() => api("/rooms/move", "PATCH", { tenant_id: tenantId, room_id: Number(roomId) }));
   const removeTenant = (t) =>
-    window.confirm(`End contract and delete ${t.full_name}? Their requests and payment records will be deleted too.`) &&
+    window.confirm(`Delete ${t.full_name} and permanently remove their maintenance/visitor requests, all bills (including unpaid), and receipt images?`) &&
     run(() => api(`/tenants/${t.id}`, "DELETE"));
 
   return (

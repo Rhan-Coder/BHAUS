@@ -1,6 +1,8 @@
 package com.cituccs.bhaus.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import java.time.LocalDateTime;
 
 @Entity
@@ -10,6 +12,7 @@ public class MaintenanceRequest {
     public Long id;
     @ManyToOne(optional = false)
     @JoinColumn(name = "tenant_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
     public User tenant;
     @Column(nullable = false, length = 120)
     public String title;

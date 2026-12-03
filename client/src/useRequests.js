@@ -13,7 +13,7 @@ export default function useRequests(type) {
   useEffect(() => { load(); }, [load]);
 
   const add = async (body) => { await api("/" + type, "POST", body); await load(); };
-  const act = async (path, body) => { await api(`/${type}/${path}`, "PATCH", body); await load(); };
+  const act = async (path, body, method = "PATCH") => { await api(`/${type}/${path}`, method, body); await load(); };
 
   return { items, error, add, act };
 }

@@ -3,12 +3,15 @@ import MaintenanceCategory from "./categories/MaintenanceCategory";
 import VisitorCategory from "./categories/VisitorCategory";
 import PaymentCategory from "./categories/PaymentCategory";
 
-export default function TeamDashboard({ user, page }) {
+export default function TeamDashboard({ user, page, notificationError }) {
   const isAdmin = user.role === "admin";
   const firstName = user.full_name?.trim().split(/\s+/)[0] || user.full_name;
   const show = (p) => page === p;
   return (
     <section className="dashboard">
+      {notificationError && (
+        <p className="err" role="alert">Request updates: {notificationError}</p>
+      )}
       {page === "home" && (
         <div className="home-overview">
           <header className="home-intro">
