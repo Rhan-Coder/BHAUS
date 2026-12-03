@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { api } from "./api";
+import PageHeading from "./PageHeading";
 
 function RoomCard({ room, rooms, run }) {
   const [cap, setCap] = useState(room.capacity);
@@ -87,14 +88,18 @@ export default function Rooms() {
 
   return (
     <div className="category">
-      <h2>🛏️ Rooms and Tenants</h2>
+      <PageHeading
+        eyebrow="Property management"
+        title="Rooms and tenants"
+        description="Manage room capacity, tenant assignments, and registration availability."
+      />
       <div className="stats">
         <div className="card stat"><b>{rooms.length}</b><span>Rooms</span></div>
         <div className="card stat"><b>{used}/{slots}</b><span>Slots occupied</span></div>
         <div className="card stat"><b>{slots - used}</b><span>Vacant slots</span></div>
       </div>
 
-      <div className="card" style={{ margin: "18px 0" }}>
+      <div className="card">
         <div className="card-head"><h3>Add a room</h3></div>
         <div className="room-actions">
           <input placeholder="Room no. (e.g. 301)" value={f.room_no} onChange={(e) => setF({ ...f, room_no: e.target.value })} />

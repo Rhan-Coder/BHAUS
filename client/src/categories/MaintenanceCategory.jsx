@@ -2,6 +2,7 @@ import { useState } from "react";
 import useRequests from "../useRequests";
 import TeamCard from "../TeamCard";
 import RowList from "../RowList";
+import PageHeading from "../PageHeading";
 
 function MaintenanceForm({ onAdd }) {
   const blank = { title: "", category: "Plumbing", priority: "Medium", description: "" };
@@ -39,7 +40,13 @@ export default function MaintenanceCategory({ isAdmin }) {
   const hist = items.filter((i) => !["Pending", "Ongoing"].includes(i.status));
   return (
     <div className="category">
-      <h2>🛠️ Maintenance</h2>
+      <PageHeading
+        eyebrow="Service requests"
+        title="Maintenance"
+        description={isAdmin
+          ? "Review incoming reports and follow repairs through to completion."
+          : "Report a room issue and track updates from the property team."}
+      />
       {error && <p className="err">{error}</p>}
       <div className="card-row">
         <TeamCard title={isAdmin ? "Maintenance Requests to Review" : "My Maintenance Requests"} count={open.length}>

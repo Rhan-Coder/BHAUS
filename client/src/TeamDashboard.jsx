@@ -2,6 +2,7 @@ import Rooms from "./Rooms";
 import MaintenanceCategory from "./categories/MaintenanceCategory";
 import VisitorCategory from "./categories/VisitorCategory";
 import PaymentCategory from "./categories/PaymentCategory";
+import PageHeading from "./PageHeading";
 
 export default function TeamDashboard({ user, page, notificationError }) {
   const isAdmin = user.role === "admin";
@@ -14,15 +15,13 @@ export default function TeamDashboard({ user, page, notificationError }) {
       )}
       {page === "home" && (
         <div className="home-overview">
-          <header className="home-intro">
-            <p className="home-eyebrow">{isAdmin ? "ADMIN DASHBOARD" : "TENANT DASHBOARD"}</p>
-            <h2>Welcome, {firstName}</h2>
-            <p className="muted">
-              {isAdmin
-                ? "Use the tabs to manage rooms, maintenance, visitors, and payments."
-                : "A simple overview of your boarding house account."}
-            </p>
-          </header>
+          <PageHeading
+            eyebrow={isAdmin ? "Admin dashboard" : "Tenant dashboard"}
+            title={`Welcome, ${firstName}`}
+            description={isAdmin
+              ? "Use the tabs to manage rooms, maintenance, visitors, and payments."
+              : "A simple overview of your boarding house account."}
+          />
           <div className="home-overview-grid">
             {!isAdmin && (
               <article className="card home-card">
@@ -58,10 +57,26 @@ export default function TeamDashboard({ user, page, notificationError }) {
         </div>
       )}
       {page === "profile" && (
-        <div className="card">
-          <h3>Profile</h3>
-          <p>{user.full_name}</p>
-          <p className="muted">@{user.username} · Room {user.room_no} · {user.contact || "no contact"}</p>
+        <div className="profile-layout">
+          <PageHeading
+            eyebrow="Account"
+            title="Your profile"
+            description="Review the account details associated with your BHAUS tenancy."
+          />
+          <article className="card profile-card">
+            <div className="profile-card-heading">
+              <span className="profile-mark" aria-hidden="true">B</span>
+              <div>
+                <h3>{user.full_name}</h3>
+                <p className="muted">@{user.username}</p>
+              </div>
+            </div>
+            <dl className="home-details">
+              <div><dt>Room</dt><dd>{user.room_no ? `Room ${user.room_no}` : "Not assigned"}</dd></div>
+              <div><dt>Contact number</dt><dd>{user.contact || "Not provided"}</dd></div>
+              <div><dt>Account type</dt><dd>{isAdmin ? "Admin" : "Tenant"}</dd></div>
+            </dl>
+          </article>
         </div>
       )}
       {page === "tenants" && <Rooms />}

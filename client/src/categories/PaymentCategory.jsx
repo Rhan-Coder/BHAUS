@@ -3,6 +3,7 @@ import { api } from "../api";
 import useRequests from "../useRequests";
 import TeamCard from "../TeamCard";
 import RowList from "../RowList";
+import PageHeading from "../PageHeading";
 
 function BillForm({ onAdd }) {
   const [tenants, setTenants] = useState([]);
@@ -37,7 +38,13 @@ export default function PaymentCategory({ isAdmin }) {
   const hist = items.filter((i) => i.status === "Paid");
   return (
     <div className="category">
-      <h2>💳 Payment</h2>
+      <PageHeading
+        eyebrow="Billing and transactions"
+        title="Payments"
+        description={isAdmin
+          ? "Create bills, review payment proof, and keep transaction records in one place."
+          : "Review your balance, submit payment proof, and check verification updates."}
+      />
       {error && <p className="err">{error}</p>}
       <div className="card-row">
         <TeamCard title={isAdmin ? "Payments to Review" : "My Payment Status"} count={open.length}>
