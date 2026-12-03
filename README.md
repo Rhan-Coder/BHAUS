@@ -33,10 +33,14 @@ The backend reads `backend/.env` automatically. Set `DB_PASSWORD` there to your
 Supabase **database** password (not your Supabase account password). This file is
 git-ignored. `backend/.env.example` shows the expected values.
 
-On startup, Hibernate creates or updates the five BHAUS tables: `users`, `rooms`,
-`payments`, `maintenance_requests`, and `visitor_requests`. It does not reset or
-delete existing data. The root `bhaus.sql` dump is MySQL-specific and is not
-imported automatically.
+On startup, Hibernate creates or updates the BHAUS tables: `users`, `rooms`,
+`payments`, `payment_receipts`, `maintenance_requests`, and `visitor_requests`.
+It does not reset or delete existing data. The root `bhaus.sql` dump is
+MySQL-specific and is not imported automatically.
+
+Tenants must attach a PNG or JPEG receipt image (up to 5 MB) when submitting a
+Cash or GCash payment. The image is stored in the database, and only the tenant
+who submitted it and admins can view it while verifying the payment.
 
 To use local MySQL instead, set `DB_URL` to a `jdbc:mysql://...` URL and provide
 its username and password with the same variables.
