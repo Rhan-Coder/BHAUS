@@ -4,9 +4,10 @@ import { api } from "./api";
 function RoomCard({ room, rooms, run }) {
   const [cap, setCap] = useState(room.capacity);
   const free = room.capacity - room.occupied;
-  const targets = rooms.filter((r) => r.id !== room.id && r.occupied < r.capacity);
+  const targets = rooms.filter((r) => r.id !== room.id && r.available && r.occupied < r.capacity);
 
   const save = () => run(() => api(`/rooms/${room.id}`, "PATCH", { capacity: cap }));
+  const setAvailability = (available) => run(() => api(`/rooms/${room.id}`, "PATCH", { available }));
   const remove = () =>
     window.confirm(`Delete Room ${room.room_no}?`) && run(() => api(`/rooms/${room.id}`, "DELETE"));
   const move = (tenantId, roomId) =>
@@ -19,8 +20,8 @@ function RoomCard({ room, rooms, run }) {
     <div className="card room">
       <div className="card-head">
         <h3>Room {room.room_no}</h3>
-        <span className={"badge " + (free > 0 ? "approved" : "rejected")}>
-          {free > 0 ? `${free} slot${free > 1 ? "s" : ""} left` : "Full"}
+        <span className={"badge " + (room.available && free > 0 ? "approved" : "rejected")}>
+          {!room.available ? "Unavailable" : free > 0 ? `${free} slot${free > 1 ? "s" : ""} left` : "Full"}
         </span>
       </div>
       <div className="occ">
@@ -46,6 +47,11 @@ function RoomCard({ room, rooms, run }) {
           </li>
         ))}
       </ul>
+
+      <label className="room-availability">
+        <input type="checkbox" checked={room.available} onChange={(e) => setAvailability(e.target.checked)} />
+        Accepting tenant registrations
+      </label>
 
       <div className="room-actions">
         <label>Max tenants

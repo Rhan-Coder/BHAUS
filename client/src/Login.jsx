@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { api } from "./api";
+import ThemeToggle from "./ThemeToggle";
 
-export default function Login({ onLogin }) {
+export default function Login({ onLogin, theme, onToggleTheme }) {
   const [mode, setMode] = useState("login");
   const [f, setF] = useState({ username: "", password: "", full_name: "", room_no: "", contact: "" });
   const [rooms, setRooms] = useState([]);
@@ -24,7 +25,10 @@ export default function Login({ onLogin }) {
   return (
     <div className="login-wrap">
       <div className="card login">
-        <div className="logo">B</div>
+        <div className="login-top">
+          <div className="logo">B</div>
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+        </div>
         <h2>BHAUS</h2>
         <p className="muted">{mode === "login" ? "Log in to your account" : "Create a tenant account"}</p>
         {mode === "register" && (
@@ -34,16 +38,17 @@ export default function Login({ onLogin }) {
               <option value="">Select a room *</option>
               {rooms.map((r) => {
                 const full = r.occupied >= r.capacity;
+                const unavailable = !r.available;
                 return (
-                  <option key={r.id} value={r.room_no} disabled={full}>
-                    Room {r.room_no} - {full ? "Full" : `${r.capacity - r.occupied} of ${r.capacity} slots free`}
+                  <option key={r.id} value={r.room_no} disabled={full || unavailable}>
+                    Room {r.room_no} - {unavailable ? "Unavailable" : full ? "Full" : `${r.capacity - r.occupied} of ${r.capacity} slots free`}
                   </option>
                 );
               })}
             </select>
             {rooms.length === 0 && <p className="muted">No rooms yet. The admin needs to add a room first.</p>}
-            {rooms.length > 0 && rooms.every((r) => r.occupied >= r.capacity) && (
-              <p className="err">All rooms are full.</p>
+            {rooms.length > 0 && rooms.every((r) => !r.available || r.occupied >= r.capacity) && (
+              <p className="err">No rooms are currently available.</p>
             )}
             <input placeholder="Contact number" value={f.contact} onChange={set("contact")} />
           </>
