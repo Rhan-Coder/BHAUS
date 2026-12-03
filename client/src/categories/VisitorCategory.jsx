@@ -2,6 +2,7 @@ import { useState } from "react";
 import useRequests from "../useRequests";
 import TeamCard from "../TeamCard";
 import RowList from "../RowList";
+import PageHeading from "../PageHeading";
 
 const today = () => new Date().toLocaleDateString("en-CA");
 
@@ -42,7 +43,13 @@ export default function VisitorCategory({ isAdmin }) {
   const hist = items.filter((i) => !isOpen(i));
   return (
     <div className="category">
-      <h2>🚪 Visitor</h2>
+      <PageHeading
+        eyebrow="Guest management"
+        title="Visitor requests"
+        description={isAdmin
+          ? "Review upcoming visits and keep guest schedules organized."
+          : "Let the property team know who is visiting and when."}
+      />
       {error && <p className="err">{error}</p>}
       <div className="card-row">
         <TeamCard title={isAdmin ? "Visitor Requests to Review" : "My Visitor Requests"} count={open.length}>

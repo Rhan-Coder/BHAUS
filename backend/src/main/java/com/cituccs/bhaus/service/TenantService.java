@@ -14,13 +14,16 @@ public class TenantService {
     private final MaintenanceRequestRepository maintenance;
     private final VisitorRequestRepository visitors;
     private final PaymentRepository payments;
+    private final PaymentReceiptRepository receipts;
 
     public TenantService(UserRepository users, MaintenanceRequestRepository maintenance,
-                         VisitorRequestRepository visitors, PaymentRepository payments) {
+                         VisitorRequestRepository visitors, PaymentRepository payments,
+                         PaymentReceiptRepository receipts) {
         this.users = users;
         this.maintenance = maintenance;
         this.visitors = visitors;
         this.payments = payments;
+        this.receipts = receipts;
     }
 
     // end of contract: remove the tenant so the slot in the room is free again
@@ -28,10 +31,9 @@ public class TenantService {
     public void delete(Long id) {
         User t = users.findById(id).filter(u -> u.role == Role.TENANT)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Tenant not found"));
-        if (payments.existsByTenantIdAndStatus(id, "Unpaid"))
-            throw ApiException.bad(t.fullName + " still has unpaid bills. Mark them paid first");
         maintenance.deleteByTenantId(id);
         visitors.deleteByTenantId(id);
+        receipts.deleteByPayment_Tenant_Id(id);
         payments.deleteByTenantId(id);
         users.delete(t);
     }

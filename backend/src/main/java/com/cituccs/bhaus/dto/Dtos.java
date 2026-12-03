@@ -51,10 +51,10 @@ public final class Dtos {
 
     public record PaymentDto(Long id, String description, BigDecimal amount, LocalDate dueDate, String status,
                              String method, LocalDateTime paidAt, LocalDateTime createdAt,
-                             String tenantName, String roomNo) {
+                             String tenantName, String roomNo, boolean hasReceipt) {
         public static PaymentDto from(Payment p) {
             return new PaymentDto(p.id, p.description, p.amount, p.dueDate, p.status, p.method, p.paidAt,
-                    p.createdAt, p.tenant.fullName, roomOf(p.tenant));
+                    p.createdAt, p.tenant.fullName, roomOf(p.tenant), p.receiptContentType != null);
         }
     }
 
